@@ -42,7 +42,7 @@ def lambda_schedule(epoch, cfg):
 
 
 def fit(X, y, cfg, device=None):
-    """Train on the first `train_fraction` of the rows. X: binary (n, d), y: (n,)."""
+    """Train on the first 'train_fraction' of the rows. X: binary (n, d), y: (n,)."""
     device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
     torch.manual_seed(cfg.seed)
     np.random.seed(cfg.seed)
