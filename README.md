@@ -83,11 +83,11 @@ python examples/synthetic.py
 planted: {(3, 17, 42): 3.0, (60, 61, 88): -2.5, (100, 120, 140): 2.0}
 ```
 
-All three planted conjunctions come out on top. Their single members also look associated on the mining rows
-(gap 1–1.8), but once the conjunction is fitted jointly on held-out rows their own effect is close to zero:
-the effect belongs to the conjunction, not to any single feature.
+All three planted conjunctions come out on top. The one-feature patterns are planted features split off from
+mixed hidden units: they pass the permutation test because they fire whenever their conjunction does, but their
+joint held-out effect is close to zero.
 
-<p align="center"><img src="docs/synthetic.png" width="620" alt="Bar chart of held-out effect for the top seven patterns: the three planted conjunctions have large effects close to the planted values, the four single features are near zero"></p>
+<p align="center"><img src="docs/synthetic.png" width="620" alt="Bar chart of held-out effect for the top seven patterns: the three mined conjunctions have large effects close to the planted values, the four mined one-feature patterns are near zero"></p>
 
 ## Using it on a language model
 
@@ -174,6 +174,11 @@ effects and to test causality.
    control, a pattern is causal if it flips more answers than the control, or if
    $`|\Delta_P - \Delta_{\mathrm{random}}| \gt \tau`$ on the loss, with $`\tau = 0.5`$ for absolute losses and $`\tau = 0.1`$ for paired ones. For refusal the
    same rule is applied to $`S`$ with $`\tau = 0.5`$.
+
+## Run-to-run variation
+
+Mining is stochastic (sampled binarization, shuffled batches). All random number generators are seeded, but the
+mined patterns may differ by run, device and library version.
 
 ## Repository layout
 

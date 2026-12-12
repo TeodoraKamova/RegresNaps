@@ -40,7 +40,7 @@ ax.grid(axis="y", linestyle=":", linewidth=0.6, color="#999", alpha=0.7)
 ax.set_axisbelow(True)
 handles = [plt.Rectangle((0, 0), 1, 1, color=PINK), plt.Rectangle((0, 0), 1, 1, color=BLUE),
            plt.Line2D([0], [0], color="#333", linewidth=1.6)]
-ax.legend(handles, ["mined conjunction", "single feature", "planted effect"], ncol=3, frameon=False,
+ax.legend(handles, ["mined pattern: conjunction", "mined pattern: one feature", "planted effect"], ncol=3, frameon=False,
           loc="lower center", bbox_to_anchor=(0.5, 1.0), fontsize=9)
 fig.tight_layout()
 fig.savefig("docs/synthetic.png", bbox_inches="tight")
