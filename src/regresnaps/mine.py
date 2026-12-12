@@ -13,12 +13,7 @@ SEEDS = (0, 1, 2, 3, 4)
 
 
 def mine(X, y, params, seeds=SEEDS, heads=("mean",), split_tau=0.3, jaccard=0.5, alpha=0.05, device=None):
-    """Mine patterns on the mining rows.
-
-    params: objective name -> tuned parameters (see tune.tune). Each objective is trained with every seed and
-    read out at its tuned thresholds plus the fixed grid. Returns significant, deduplicated patterns sorted
-    by the absolute gap, each as a dict with features, support, gap, p_value and the objectives that found it.
-    """
+    """Mine patterns on the mining rows."""
     rows = mining_rows(len(y))
     Xm = (np.asarray(X)[rows] > 0).astype(np.float32)
     ym = np.asarray(y, dtype=np.float64)[rows]
