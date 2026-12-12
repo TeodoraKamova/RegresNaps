@@ -2,6 +2,8 @@
 
 **Finding conjunctions of sparse-autoencoder features that drive a language model's behaviour, and testing whether they are causal.**
 
+<p align="center"><img src="docs/pipeline.gif" width="820" alt="Animation: a prompt goes through the model, whose logits give a target y, and one layer becomes a row of binary SAE features. Many prompts stack into a matrix X with their y. A pattern of three co-firing features lights up, the rows where it fires move to the top and have high y, the others low y. Switching the pattern off lowers y, switching off random features does not."></p>
+
 Code for the paper
 **[Beyond Feature-Wise Interpretability: Discovering Causal Conjunctions in LLMs](https://openreview.net/forum?id=fXm7WfUpng)**
 (NeurIPS 2026 Workshop: Neural Network Artifacts as a New Data Modality).
@@ -199,7 +201,7 @@ src/regresnaps/
 examples/
   synthetic.py      planted conjunctions, recovered on CPU
   factual_llm.py    PopQA with Gemma-3-1B-it and a GemmaScope-2 SAE
-docs/               figures for this README (docs/make_synthetic_figure.py redraws docs/synthetic.png)
+docs/               figures for this README (make_pipeline_gif.py and make_synthetic_figure.py redraw them)
 tests/              pytest suite
 ```
 
