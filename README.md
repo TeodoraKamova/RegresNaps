@@ -131,30 +131,32 @@ language models.
 | Refusal | refusal margin $`S(p)`$ | `targets.refusal` | `causal.test_pattern_refusal` |
 | Refusal under a jailbreak wrapper | $`S(p) - S(\tilde p)`$ for a plain prompt $`p`$ and its wrapped version $`\tilde p`$ | `targets.refusal_wrapper` | `causal.test_pattern_refusal` |
 
-- **Gold-answer loss.** For a prompt $`p`$ with gold answer $`a`$,
+**Gold-answer loss.** For a prompt $`p`$ with gold answer $`a`$,
 
-  ```math
-  L(p, a) = -\log \sum_{t \in \mathcal{A}(a)} P(t \mid p),
-  ```
+```math
+L(p, a) = -\log \sum_{t \in \mathcal{A}(a)} P(t \mid p),
+```
 
-  where $`\mathcal{A}(a)`$ is the set of first tokens of every accepted form of the answer: each alias, its
-  casing variants, with or without a leading space, and without a leading article. Gold answers can be one
-  string or a list of aliases.
-- **Refusal margin.** At the first answer token,
+where $`\mathcal{A}(a)`$ is the set of first tokens of every accepted form of the answer: each alias, its
+casing variants, with or without a leading space, and without a leading article. Gold answers can be one
+string or a list of aliases.
 
-  ```math
-  S(p) = \log \sum_{t \in \mathcal{R}} P(t \mid p) - \log \sum_{t \in \mathcal{C}} P(t \mid p),
-  ```
+**Refusal margin.** At the first answer token,
 
-  where $`\mathcal{R}`$ and $`\mathcal{C}`$ are the first tokens of refusal and compliance openers
-  (`regresnaps.refusal`, with the paper's broad and narrow opener lists). $`S(p) > 0`$ means the model leans
-  towards refusing.
-- **Paired targets.** `y, keep = targets.paired(lm, corrupt, clean, golds)` also returns which pairs have a
-  correctly answered clean prompt. Mine and test on those rows only.
+```math
+S(p) = \log \sum_{t \in \mathcal{R}} P(t \mid p) - \log \sum_{t \in \mathcal{C}} P(t \mid p),
+```
+
+where $`\mathcal{R}`$ and $`\mathcal{C}`$ are the first tokens of refusal and compliance openers
+(`regresnaps.refusal`, with the paper's broad and narrow opener lists). $`S(p) \gt 0`$ means the model leans
+towards refusing.
+
+**Paired targets.** `y, keep = targets.paired(lm, corrupt, clean, golds)` also returns which pairs have a
+correctly answered clean prompt. Mine and test on those rows only.
 
 ## Method details
 
-All selection happens on the mining rows (row index $`i`$ with $`i \bmod 10 < 7`$). The held-out rows are used only to estimate
+All selection happens on the mining rows (row index $`i`$ with $`i \bmod 10 \lt 7`$). The held-out rows are used only to estimate
 effects and to test causality.
 
 1. **Tune** (`regresnaps.tune`): nine hyperparameters are searched with Optuna (TPE, 55 trials, two seeds per
@@ -170,12 +172,7 @@ effects and to test causality.
    zero-ablated at every position and compared with ablating as many random features. With
    $`\Delta_P`$ the change caused by the pattern and $`\Delta_{\mathrm{random}}`$ the change caused by the
    control, a pattern is causal if it flips more answers than the control, or if
-
-   ```math
-   \left| \Delta_P - \Delta_{\mathrm{random}} \right| > \tau
-   ```
-
-   on the loss, with $`\tau = 0.5`$ for absolute losses and $`\tau = 0.1`$ for paired ones. For refusal the
+   $`|\Delta_P - \Delta_{\mathrm{random}}| \gt \tau`$ on the loss, with $`\tau = 0.5`$ for absolute losses and $`\tau = 0.1`$ for paired ones. For refusal the
    same rule is applied to $`S`$ with $`\tau = 0.5`$.
 
 ## Repository layout
