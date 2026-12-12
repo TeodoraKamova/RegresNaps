@@ -8,7 +8,7 @@ def _zscore(s):
 
 
 def unit_scores(model, head="mean"):
-    """Per-unit |z|: the larger of the pi-weighted weight and the largest weight over components."""
+    """Score per unit: the larger |z| of its mixture-weighted shift sum_k pi_k W[k, j] and its peak |W[k, j]|."""
     W = (model.head.mu if head == "mean" else model.head.log_var).weight.detach().cpu()
     pi = model.head.pi().detach().cpu()
     weighted = pi @ W
@@ -17,9 +17,8 @@ def unit_scores(model, head="mean"):
 
 
 def extract(model, t_enc, z_threshold, heads=("mean",)):
-    """Feature sets of units whose score passes z_threshold on any of `heads` ("mean", "variance").
-
-    A unit's features are the encoder weights above t_enc; units with fewer than two features are skipped.
+    """Feature sets of units whose score passes z_threshold on any of heads (mean or variance).
+    A unit's features are the encoder weights above t_enc, units with fewer than two features are skipped.
     """
     members = (model.encoder.weight.detach().cpu() > t_enc)
     keep = torch.zeros(members.shape[0], dtype=torch.bool)
@@ -36,9 +35,8 @@ def extract(model, t_enc, z_threshold, heads=("mean",)):
 
 def split(patterns, X, tau=0.3, min_support=0.02):
     """Split each pattern into the connected components of its co-firing graph.
-
     Two features are linked when the Jaccard similarity of their firing sets is at least tau. Components
-    firing on at least `min_support` of the rows are kept; if a pattern splits, the whole pattern is kept too.
+    firing on at least `min_support` of the rows are kept, if a pattern splits, the whole pattern is kept too.
     """
     out, seen = [], set()
 
