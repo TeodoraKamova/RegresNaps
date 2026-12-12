@@ -9,7 +9,7 @@ LEADING_WORDS = {"the", "a", "an", "in", "of", "on", "at", "to", "from", "for", 
 
 
 class LanguageModel:
-    """Wraps a chat model and an SAE attached to the residual stream after `layer`."""
+    """Wraps a chat model and an SAE attached to the residual stream after "layer"."""
 
     def __init__(self, model, tokenizer, sae, layer):
         self.model, self.tok, self.sae, self.layer = model.eval(), tokenizer, sae, layer
@@ -92,7 +92,6 @@ class LanguageModel:
     @torch.no_grad()
     def answer_loss(self, prompt, golds):
         """Gold-answer loss L(p, a) = -log sum over accepted first tokens t of p(t | p).
-
         golds is one answer or a list of accepted answers (aliases).
         """
         logits = self.model(self.prompt_ids(prompt)).logits[0, -1].float()
@@ -116,7 +115,7 @@ class LanguageModel:
 
 
 def golds_list(golds):
-    """One accepted answer or a list of them (e.g. a gold answer and its aliases), as a list of strings."""
+    """One accepted answer or a list of them (a gold answer and its aliases), as a list of strings."""
     golds = [golds] if isinstance(golds, str) or not hasattr(golds, "__iter__") else golds
     return [str(g).strip() for g in golds if str(g).strip()]
 
