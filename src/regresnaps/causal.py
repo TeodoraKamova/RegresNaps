@@ -1,5 +1,4 @@
 """Causal test: switch a pattern off on held-out prompts where it fires and compare with a random control.
-
 For each pattern, Delta_P is the change caused by ablating its features and Delta_random the change caused by
 ablating as many random SAE features on the same prompts. Both are measured on two axes: answers flipped
 (greedy decoding) and the gold-answer loss. A pattern is causal if it flips more answers than its control in
@@ -42,9 +41,8 @@ def label(repairs, breaks, loss_cae, threshold, paired=False):
 
 
 def test_pattern(lm, prompts, golds, X, features, threshold=0.5):
-    """Absolute target (e.g. gold-answer loss). prompts/golds/X are row-aligned; only held-out rows are used.
-
-    Each gold is one answer or a list of accepted answers (aliases); the loss is the gold-answer loss L(p, a).
+    """Absolute target (e.g. gold-answer loss). prompts/golds/X are row-aligned, only held-out rows are used.
+    Each gold is one answer or a list of accepted answers (aliases), the loss is the gold-answer loss L(p, a).
     """
     held = np.where(test_rows(len(prompts)))[0]
     fire = [int(i) for i in held if np.all(X[i, features] > 0)]
@@ -82,7 +80,6 @@ def test_pattern(lm, prompts, golds, X, features, threshold=0.5):
 
 def test_pattern_refusal(margin, prompts, X, features, threshold=0.5):
     """Refusal margin S on the prompts the features were taken from (wrapped prompts for the wrapper setting).
-
     A pattern is causal if |Delta_P - Delta_random| on S exceeds the threshold. Flips are sign changes of S:
     refuse -> comply (S > 0 becomes < 0) and comply -> refuse, each counted for the pattern and the control.
     """
@@ -121,12 +118,11 @@ def test_pattern_refusal(margin, prompts, X, features, threshold=0.5):
 
 
 def test_pattern_paired(lm, pairs, X, features, threshold=0.1):
-    """Paired target (distracted or deceptive prompt vs its clean counterpart).
-
+    """Paired target (distracted or deceptive prompt vs its clean prompt).
     pairs: row-aligned (corrupt_prompt, clean_prompt, gold), gold one answer or a list of accepted answers. The
     loss is the gold-answer loss L(p, a) of the corrupted prompt. Measured on held-out pairs that the corruption
     derails (clean answered right, corrupt wrong) and on which the pattern fires in the corrupt prompt.
-    Repairs are corrupt answers turned right; breaks are clean answers turned wrong.
+    Repairs are corrupt answers turned right, breaks are clean answers turned wrong.
     """
     held = np.where(test_rows(len(pairs)))[0]
     fire = []
