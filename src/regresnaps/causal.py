@@ -117,34 +117,45 @@ def test_pattern_refusal(margin, prompts, X, features, threshold=0.5):
                 delta_random=delta_r, cae=cae, **flips, causal=causal, label=direction)
 
 
-def test_pattern_paired(lm, pairs, X, features, threshold=0.1):
+def test_pattern_paired(lm, pairs, X, X_clean, features, threshold=0.1):
     """Paired target (distracted or deceptive prompt vs its clean prompt).
-    pairs: row-aligned (corrupt_prompt, clean_prompt, gold), gold one answer or a list of accepted answers. The
-    loss is the gold-answer loss L(p, a) of the corrupted prompt. Measured on held-out pairs that the corruption
-    derails (clean answered right, corrupt wrong) and on which the pattern fires in the corrupt prompt.
-    Repairs are corrupt answers turned right, breaks are clean answers turned wrong.
+    pairs: row-aligned (corrupt_prompt, clean_prompt, gold), gold one answer or a list of accepted answers.
+    X and X_clean: features of the corrupt and of the clean prompts, same rows. The loss is the gold-answer loss
+    L(p, a) of the corrupted prompt. Only held-out pairs that the corruption derails (clean answered right,
+    corrupt wrong) are used. Repairs are corrupt answers turned right, on corrupt prompts where the pattern
+    fires. Breaks are clean answers turned wrong, on clean prompts where the pattern fires.
     """
     held = np.where(test_rows(len(pairs)))[0]
-    fire = []
+    fire, fire_clean = [], []
     for i in held:
+        in_corrupt, in_clean = np.all(X[i, features] > 0), np.all(X_clean[i, features] > 0)
+        if not (in_corrupt or in_clean):
+            continue
         co, cl, g = pairs[i]
-        if np.all(X[i, features] > 0) and is_correct(lm.answer(cl), g) and not is_correct(lm.answer(co), g):
-            fire.append(int(i))
-    rows = _sample(fire, features)
+        if is_correct(lm.answer(cl), g) and not is_correct(lm.answer(co), g):
+            if in_corrupt:
+                fire.append(int(i))
+            if in_clean:
+                fire_clean.append(int(i))
+    rows, rows_clean = _sample(fire, features), _sample(fire_clean, features)
     control = _random_features(features, lm.W_dec.shape[0])
 
     d_pattern, d_random = [], []
     flips = {"repair": 0, "repair_random": 0, "break": 0, "break_random": 0}
     for i in rows:
-        co, cl, g = pairs[i]
+        co, _, g = pairs[i]
         base_loss = lm.answer_loss(co, g)
         with lm.ablated(features):
             d_pattern.append(lm.answer_loss(co, g) - base_loss)
             flips["repair"] += is_correct(lm.answer(co), g)
-            flips["break"] += not is_correct(lm.answer(cl), g)
         with lm.ablated(control):
             d_random.append(lm.answer_loss(co, g) - base_loss)
             flips["repair_random"] += is_correct(lm.answer(co), g)
+    for i in rows_clean:
+        _, cl, g = pairs[i]
+        with lm.ablated(features):
+            flips["break"] += not is_correct(lm.answer(cl), g)
+        with lm.ablated(control):
             flips["break_random"] += not is_correct(lm.answer(cl), g)
 
     delta_p = float(np.mean(d_pattern)) if rows else 0.0
@@ -153,6 +164,7 @@ def test_pattern_paired(lm, pairs, X, features, threshold=0.1):
     repairs = flips["repair"] > flips["repair_random"]
     breaks = flips["break"] > flips["break_random"]
     causal = bool(rows) and (repairs or breaks or abs(cae) > threshold)
-    return dict(features=list(map(int, features)), fires=len(fire), measured=len(rows), delta_pattern=delta_p,
+    return dict(features=list(map(int, features)), fires=len(fire), measured=len(rows),
+                fires_clean=len(fire_clean), measured_clean=len(rows_clean), delta_pattern=delta_p,
                 delta_random=delta_r, cae=cae, **flips, causal=causal,
                 label=label(repairs, breaks, cae, threshold, paired=True) if causal else None)
